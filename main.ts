@@ -12,6 +12,9 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
+// Emberwild entrypoint: stages the survival game for the judge.
+// It copies the playable game/ folder and its screenshots/ beside this file
+// into the output directory, then writes dossier.json describing the entry.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,6 +24,11 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Emberwild: refuse to stage a half-missing entry instead of handing the judge one.
+if (!existsSync(join(here, 'game'))) throw new Error('Emberwild: game/ is missing beside main.ts, nothing to stage');
+if (!existsSync(join(here, 'screenshots'))) throw new Error('Emberwild: screenshots/ is missing beside main.ts, nothing to stage');
+console.log('Emberwild: staging survival game and screenshots into ' + out);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
